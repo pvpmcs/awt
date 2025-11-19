@@ -1,0 +1,2198 @@
+------------------------------------------------------------------------------------------------------------
+Slip_1   :---->
+-----------------------------------------------------------------------------------------------------------------
+{
+  "_id": "O1",
+  "ownerName": "Mr.Patil",
+  "contact": "9876543210",
+  "address": "Pune",
+  "propertiesOwned": ["P1", "P3"]
+}
+============================================
+{
+  "_id": "P1",
+  "area": "Nashik",
+  "type": "Flat",
+  "rate": 85000,
+  "size": "900 sqft",
+  "ownerId": "O1"
+}
+================================================
+db.property.insertMany([
+  {
+    _id: "P1",
+    area: "Nashik",
+    type: "Flat",
+    rate: 85000,
+    size: "900 sqft",
+    ownerId: "O1"
+  },
+  {
+    _id: "P2",
+    area: "Mumbai",
+    type: "Shop",
+    rate: 250000,
+    size: "300 sqft",
+    ownerId: "O2"
+  },
+  {
+    _id: "P3",
+    area: "Pune",
+    type: "Bungalow",
+    rate: 150000,
+    size: "1500 sqft",
+    ownerId: "O1"
+  },
+  {
+    _id: "P4",
+    area: "Nashik",
+    type: "Row House",
+    rate: 95000,
+    size: "1100 sqft",
+    ownerId: "O3"
+  },
+  {
+    _id: "P5",
+    area: "Nagpur",
+    type: "Plot",
+    rate: 70000,
+    size: "2000 sqft",
+    ownerId: "O4"
+  }
+]);
+================================================
+db.owner.insertMany([
+  {
+    _id: "O1",
+    ownerName: "Mr.Patil",
+    contact: "9876543210",
+    address: "Pune",
+    propertiesOwned: ["P1", "P3"]
+  },
+  {
+    _id: "O2",
+    ownerName: "Mr.Shinde",
+    contact: "9988776655",
+    address: "Mumbai",
+    propertiesOwned: ["P2"]
+  },
+  {
+    _id: "O3",
+    ownerName: "Mrs.Jadhav",
+    contact: "9090909090",
+    address: "Nashik",
+    propertiesOwned: ["P4"]
+  },
+  {
+    _id: "O4",
+    ownerName: "Mr.Pawar",
+    contact: "9123456780",
+    address: "Nagpur",
+    propertiesOwned: ["P5"]
+  },
+  {
+    _id: "O5",
+    ownerName: "Mr.Kadam",
+    contact: "9112233445",
+    address: "Pune",
+    propertiesOwned: []
+  }
+]);
+===================================================
+db.property.aggregate([
+  { $group: { _id: "$area", properties: { $push: "$$ROOT" } } }
+]);
+=====================================================
+db.owner.aggregate([
+  { $match: { ownerName: "Mr.Patil" } },
+  {
+    $lookup: {
+      from: "property",
+      localField: "propertiesOwned",
+      foreignField: "_id",
+      as: "propDetails"
+    }
+  },
+  { $unwind: "$propDetails" },
+  { $sort: { "propDetails.rate": 1 } },
+  { $limit: 1 },
+  { $project: { _id: 0, MinimumPricedProperty: "$propDetails" } }
+]);
+============================================================
+db.property.aggregate([
+  { $match: { area: "Nashik" } },
+  {
+    $lookup: {
+      from: "owner",
+      localField: "ownerId",
+      foreignField: "_id",
+      as: "ownerDetails"
+    }
+  },
+  { $unwind: "$ownerDetails" }
+]);
+============================================================
+db.property.find(
+  { rate: { $lt: 100000 } },
+  { area: 1, rate: 1, _id: 0 }
+);
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------
+Slip_2   :----->
+--------------------------------------------------------------------------------------------------------------------------------------
+{
+  "_id": "C1",
+  "cityName": "Nashik",
+  "state": "Maharashtra"
+}
+============================================================
+{
+  "_id": "P1",
+  "publisherName": "Lokmat Group",
+  "state": "Maharashtra"
+}
+============================================================
+{
+  "_id": "N1",
+  "paperName": "Lokmat Times",
+  "language": "Marathi",
+  "publisherId": "P1",
+  "cityId": "C1",
+  "dailySales": 120000
+}
+============================================================
+db.city.insertMany([
+  { _id: "C1", cityName: "Nashik", state: "Maharashtra" },
+  { _id: "C2", cityName: "Pune", state: "Maharashtra" },
+  { _id: "C3", cityName: "Ahmedabad", state: "Gujarat" },
+  { _id: "C4", cityName: "Surat", state: "Gujarat" },
+  { _id: "C5", cityName: "Mumbai", state: "Maharashtra" }
+]);
+============================================================
+db.publisher.insertMany([
+  { _id: "P1", publisherName: "Lokmat Group", state: "Maharashtra" },
+  { _id: "P2", publisherName: "Sakal Media", state: "Maharashtra" },
+  { _id: "P3", publisherName: "Divya Bhaskar Group", state: "Gujarat" },
+  { _id: "P4", publisherName: "Gujarat Samachar Group", state: "Gujarat" },
+  { _id: "P5", publisherName: "Times Group", state: "Delhi" }
+]);
+============================================================
+db.newspaper.insertMany([
+  {
+    _id: "N1",
+    paperName: "Lokmat",
+    language: "Marathi",
+    publisherId: "P1",
+    cityId: "C1",
+    dailySales: 120000
+  },
+  {
+    _id: "N2",
+    paperName: "Sakal",
+    language: "Marathi",
+    publisherId: "P2",
+    cityId: "C2",
+    dailySales: 145000
+  },
+  {
+    _id: "N3",
+    paperName: "Divya Bhaskar",
+    language: "Gujarati",
+    publisherId: "P3",
+    cityId: "C3",
+    dailySales: 200000
+  },
+  {
+    _id: "N4",
+    paperName: "Gujarat Samachar",
+    language: "Gujarati",
+    publisherId: "P4",
+    cityId: "C4",
+    dailySales: 185000
+  },
+  {
+    _id: "N5",
+    paperName: "Times of India",
+    language: "English",
+    publisherId: "P5",
+    cityId: "C5",
+    dailySales: 350000
+  }
+]);
+============================================================
+db.newspaper.aggregate([
+  {
+    $lookup: {
+      from: "city",
+      localField: "cityId",
+      foreignField: "_id",
+      as: "cityInfo"
+    }
+  },
+  { $unwind: "$cityInfo" },
+  { $match: { "cityInfo.cityName": "Nashik" } }
+]);
+============================================================
+db.newspaper.find({ language: "Marathi" });
+
+============================================================
+db.publisher.countDocuments({ state: "Gujarat" });
+============================================================
+var cursor = db.newspaper.aggregate([
+  {
+    $lookup: {
+      from: "city",
+      localField: "cityId",
+      foreignField: "_id",
+      as: "cityInfo"
+    }
+  },
+  { $unwind: "$cityInfo" },
+  { $match: { "cityInfo.state": "Maharashtra" } },
+  { $sort: { dailySales: -1 } },
+  { $limit: 1 }
+]);
+
+while (cursor.hasNext()) {
+  printjson(cursor.next());
+}
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------
+Slip_3  :---->
+----------------------------------------------------------------------------------------------------------------------------------
+{
+  _id: ObjectId(),
+  dept_id: 101,
+  dept_name: "Sales",
+  location: "Pune"
+}
+=====================================================
+{
+  _id: ObjectId(),
+  emp_id: 1,
+  name: "Rahul",
+  salary: 55000,
+  dept_id: 101,
+  designation: "Executive"
+}
+=======================================================
+db.departments.insertMany([
+  { dept_id: 101, dept_name: "Sales", location: "Pune" },
+  { dept_id: 102, dept_name: "HR", location: "Mumbai" },
+  { dept_id: 103, dept_name: "IT", location: "Nashik" },
+  { dept_id: 104, dept_name: "Finance", location: "Pune" },
+  { dept_id: 105, dept_name: "Marketing", location: "Nagpur" }
+]);
+=========================================================
+db.employees.insertMany([
+  { emp_id: 1, name: "Rahul", salary: 55000, dept_id: 101, designation: "Sales Executive" },
+  { emp_id: 2, name: "Sneha", salary: 72000, dept_id: 103, designation: "Software Engineer" },
+  { emp_id: 3, name: "Amit", salary: 68000, dept_id: 104, designation: "Accountant" },
+  { emp_id: 4, name: "Priya", salary: 80000, dept_id: 102, designation: "HR Manager" },
+  { emp_id: 5, name: "Karan", salary: 45000, dept_id: 101, designation: "Sales Assistant" },
+  { emp_id: 6, name: "Meera", salary: 90000, dept_id: 105, designation: "Marketing Head" }
+]);
+===============================================================
+db.employees.find().sort({ salary: -1 }).limit(1)
+===============================================================
+db.employees.find().sort({ salary: -1 }).limit(1).project({ name: 1, salary: 1 })
+================================================================
+db.employees.aggregate([
+  { $group: { _id: "$dept_id", empCount: { $sum: 1 } } },
+  { $sort: { empCount: -1 } },
+  { $limit: 1 },
+  {
+    $lookup: {
+      from: "departments",
+      localField: "_id",
+      foreignField: "dept_id",
+      as: "department"
+    }
+  }
+])
+================================================================
+var cursor = db.departments.find();
+
+cursor.forEach(function(dept){
+    print("Department: " + dept.dept_name);
+    db.employees.find({ dept_id: dept.dept_id }).forEach(function(emp){
+        print("    → " + emp.name + " | Salary: " + emp.salary);
+    });
+    print("---------------------------------------------------");
+});
+=====================================================================
+var sales = db.departments.findOne({ dept_name: "Sales" }).dept_id;
+==================================================================
+db.employees.find({
+  dept_id: sales,
+  salary: { $gt: 50000 }
+})
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------
+Slip_4  :----->
+--------------------------------------------------------------------------------------------------------------------------------------
+{
+  "_id": ObjectId(),
+  "name": "Sahyadri Hospital",
+  "city": "Nashik",
+  "specializations": ["Pediatric", "Gynaec", "Orthopedic"],
+  "rating": 4.5
+}
+============================================================
+{
+  "_id": ObjectId(),
+  "name": "Dr. Deshmukh",
+  "specialization": "Orthopedic",
+  "visiting_hospitals": ["Sahyadri Hospital", "Apollo Clinic"]
+}
+============================================================
+{
+  "_id": ObjectId(),
+  "person_name": "Amit Patil",
+  "hospital_name": "Sahyadri Hospital",
+  "review": "Good service",
+  "rating": 5
+}
+============================================================
+db.hospitals.insertMany([
+ {name:"Sahyadri Hospital", city:"Nashik", specializations:["Pediatric","Gynaec","Orthopedic"], rating:4.5},
+ {name:"Apollo Clinic", city:"Nashik", specializations:["Cardiology","Orthopedic"], rating:4.2},
+ {name:"Wockhardt Hospital", city:"Mumbai", specializations:["Neurology","Gynaec"], rating:4.7},
+ {name:"Nashik Care Hospital", city:"Nashik", specializations:["Pediatric"], rating:3.8},
+ {name:"Shree Hospital", city:"Pune", specializations:["Orthopedic","Dermatology"], rating:4.0},
+ {name:"Ruby Hall", city:"Pune", specializations:["Cardiology","Nephrology"], rating:4.3},
+ {name:"City Hospital", city:"Nashik", specializations:["ENT","Gynaec"], rating:4.1},
+ {name:"Metro Hospital", city:"Mumbai", specializations:["Orthopedic","Pediatric"], rating:3.5},
+ {name:"LifeCare Hospital", city:"Nashik", specializations:["Dermatology"], rating:4.6},
+ {name:"Global Hospital", city:"Nashik", specializations:["Neurology","Orthopedic"], rating:4.4}
+]);
+============================================================
+db.doctors.insertMany([
+ {name:"Dr. Deshmukh", specialization:"Orthopedic", visiting_hospitals:["Sahyadri Hospital","Apollo Clinic"]},
+ {name:"Dr. Patil", specialization:"Pediatric", visiting_hospitals:["Nashik Care Hospital","City Hospital"]},
+ {name:"Dr. Kulkarni", specialization:"Cardiology", visiting_hospitals:["Apollo Clinic","Ruby Hall"]},
+ {name:"Dr. Shinde", specialization:"Neurology", visiting_hospitals:["Wockhardt Hospital","Global Hospital"]},
+ {name:"Dr. Gandhi", specialization:"Dermatology", visiting_hospitals:["LifeCare Hospital","Shree Hospital"]},
+ {name:"Dr. Bhosale", specialization:"ENT", visiting_hospitals:["City Hospital"]},
+ {name:"Dr. Jadhav", specialization:"Gynaec", visiting_hospitals:["Sahyadri Hospital","Wockhardt Hospital"]},
+ {name:"Dr. Pawar", specialization:"Orthopedic", visiting_hospitals:["Metro Hospital","Global Hospital"]},
+ {name:"Dr. More", specialization:"Nephrology", visiting_hospitals:["Ruby Hall"]},
+ {name:"Dr. Chavan", specialization:"Pediatric", visiting_hospitals:["Sahyadri Hospital"]}
+]);
+============================================================
+db.reviews.insertMany([
+ {person_name:"Amit Patil", hospital_name:"Sahyadri Hospital", review:"Good service", rating:5},
+ {person_name:"Sneha Shinde", hospital_name:"LifeCare Hospital", review:"Excellent doctors", rating:4},
+ {person_name:"Nikhil Pawar", hospital_name:"Apollo Clinic", review:"Nice staff", rating:4},
+ {person_name:"Priya Kulkarni", hospital_name:"City Hospital", review:"Affordable and good", rating:5},
+ {person_name:"Rohit Jadhav", hospital_name:"Shree Hospital", review:"Satisfactory", rating:3},
+ {person_name:"Samir Bane", hospital_name:"Wockhardt Hospital", review:"Great service", rating:5},
+ {person_name:"Ankita More", hospital_name:"Metro Hospital", review:"Average care", rating:3},
+ {person_name:"Yogita Chavan", hospital_name:"Ruby Hall", review:"Very clean", rating:4},
+ {person_name:"Vikas Desai", hospital_name:"Nashik Care Hospital", review:"Good pediatric service", rating:4},
+ {person_name:"Neha Joshi", hospital_name:"Global Hospital", review:"Fast service", rating:4}
+]);
+============================================================
+db.hospitals.find(
+  { specializations: "Orthopedic" },
+  { name: 1, _id: 0 }
+);
+============================================================
+db.hospitals.find(
+  { city: "Nashik" },
+  { name: 1, _id: 0 }
+);
+============================================================
+db.doctors.find(
+  { name: "Dr. Deshmukh" },
+  { visiting_hospitals: 1, _id: 0 }
+);
+============================================================
+db.hospitals.find(
+  { rating: { $gte: 4 } },
+  { name: 1, rating: 1, _id: 0 }
+);
+
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+Slip_5   :---->
+-------------------------------------------------------------------------------------------------------------------------------------
+{
+  "project_name": "Inventory System",
+  "project_type": "Software",
+  "duration_months": 4
+}
+============================================================
+{
+  "name": "Mr. Patil",
+  "designation": "Developer",
+  "working_projects": ["Inventory System", "Billing System"]
+}
+============================================================
+db.projects.insertMany([
+  { project_name: "Inventory System", project_type: "Software", duration_months: 4 },
+  { project_name: "E-Commerce Portal", project_type: "Web", duration_months: 6 },
+  { project_name: "Billing System", project_type: "Software", duration_months: 2 },
+  { project_name: "HR Management", project_type: "Web", duration_months: 5 },
+  { project_name: "Mobile Banking", project_type: "Mobile App", duration_months: 7 }
+]);
+============================================================
+db.employees.insertMany([
+  { name: "Mr. Patil", designation: "Developer", working_projects: ["Inventory System", "Billing System"] },
+  { name: "Ms. Joshi", designation: "Tester", working_projects: ["E-Commerce Portal"] },
+  { name: "Mr. Kale", designation: "Manager", working_projects: ["HR Management", "Inventory System"] },
+  { name: "Ms. Deshmukh", designation: "Analyst", working_projects: ["Mobile Banking"] },
+  { name: "Mr. Pawar", designation: "Developer", working_projects: ["Inventory System", "E-Commerce Portal"] }
+]);
+============================================================
+db.projects.find(
+  { project_type: "Software" },
+  { project_name: 1, _id: 0 }
+);
+============================================================
+db.projects.find(
+  { duration_months: { $gt: 3 } },
+  { project_name: 1, duration_months: 1, _id: 0 }
+);
+============================================================
+db.employees.countDocuments(
+  { working_projects: "Inventory System" }
+);
+============================================================
+db.employees.find(
+  { name: "Mr. Patil" },
+  { working_projects: 1, _id: 0 }
+);
+
+
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------------------
+Slip_6   :----->
+----------------------------------------------------------------------------------------------------------------------
+db.companies.insertMany([
+  { company_id: 1, company_name: "LIC" },
+  { company_id: 2, company_name: "HDFC Life" },
+  { company_id: 3, company_name: "SBI Life" },
+  { company_id: 4, company_name: "ICICI Prudential" },
+  { company_id: 5, company_name: "Max Life" }
+]);
+============================================================
+db.policies.insertMany([
+  { policy_id: 101, policy_name: "Komal Jeevan", premium: 12000, type: "Yearly", company_id: 1 },
+  { policy_id: 102, policy_name: "Jeevan Anand", premium: 1500, type: "Monthly", company_id: 1 },
+  { policy_id: 103, policy_name: "Smart Protect", premium: 3500, type: "Monthly", company_id: 2 },
+  { policy_id: 104, policy_name: "Retirement Plus", premium: 6000, type: "Half Yearly", company_id: 3 },
+  { policy_id: 105, policy_name: "Future Gain", premium: 8000, type: "Half Yearly", company_id: 4 }
+]);
+============================================================
+db.customers.insertMany([
+  { cust_id: 1, name: "Rahul Patil", policies_taken: [101, 102] },
+  { cust_id: 2, name: "Sneha Joshi", policies_taken: [103] },
+  { cust_id: 3, name: "Amit Deshmukh", policies_taken: [104, 105] },
+  { cust_id: 4, name: "Pooja Shinde", policies_taken: [101] },
+  { cust_id: 5, name: "Kiran Pawar", policies_taken: [102, 103] }
+]);
+============================================================
+var pid = db.policies.findOne({ policy_name: "Komal Jeevan" }).policy_id;
+============================================================
+db.customers.find({ policies_taken: pid });
+============================================================
+db.policies.aggregate([
+  { $group: { _id: null, avgPremium: { $avg: "$premium" } } }
+]);
+============================================================
+db.policies.updateMany(
+  { type: "Monthly" },
+  { $mul: { premium: 1.05 } }
+);
+============================================================
+var halfyear = db.policies.find({ type: "Half Yearly" }).map(p => p.policy_id);
+============================================================
+db.customers.countDocuments({ policies_taken: { $in: halfyear } });
+
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------
+Slip_7  :--->
+-----------------------------------------------------------------------------------------------------------------------------------
+db.customers.insertMany([
+  { cust_id: 1, fname: "Sahil", lname: "Patil", contact: "9823001111" },
+  { cust_id: 2, fname: "Sneha", lname: "Shinde", contact: "9823002222" },
+  { cust_id: 3, fname: "Amit", lname: "Deshmukh", contact: "9823003333" },
+  { cust_id: 4, fname: "Suresh", lname: "Pawar", contact: "9823004444" },
+  { cust_id: 5, fname: "Kiran", lname: "Joshi", contact: "9823005555" }
+]);
+============================================================
+db.accounts.insertMany([
+  { acc_no: 101, cust_id: 1, type: "Saving",   branch: "Nashik",      open_date: "2020-01-01", loan: false },
+  { acc_no: 102, cust_id: 2, type: "Current",  branch: "Pune",        open_date: "2020-01-01", loan: true  },
+  { acc_no: 103, cust_id: 3, type: "Loan",     branch: "Nashik",      open_date: "2019-05-10", loan: true  },
+  { acc_no: 104, cust_id: 4, type: "Saving",   branch: "Mumbai",      open_date: "2021-03-15", loan: false },
+  { acc_no: 105, cust_id: 5, type: "Loan",     branch: "Nashik",      open_date: "2020-01-01", loan: true  }
+]);
+============================================================
+db.transactions.insertMany([
+  { tid: 1, acc_no: 101, type: "Deposit",  amount: 5000, date: "2024-01-05" },
+  { tid: 2, acc_no: 102, type: "Withdraw", amount: 2000, date: "2024-01-06" },
+  { tid: 3, acc_no: 103, type: "Deposit",  amount: 7000, date: "2024-01-08" },
+  { tid: 4, acc_no: 104, type: "Deposit",  amount: 1500, date: "2024-01-09" },
+  { tid: 5, acc_no: 105, type: "Withdraw", amount: 2500, date: "2024-01-10" }
+]);
+============================================================
+db.customers.find({ fname: /^S/ });
+============================================================
+db.accounts.aggregate([
+  { $match: { open_date: "2020-01-01", branch: "Nashik" } },
+  {
+    $lookup: {
+      from: "customers",
+      localField: "cust_id",
+      foreignField: "cust_id",
+      as: "customer_details"
+    }
+  }
+]);
+============================================================
+db.accounts.aggregate([
+  { $match: { type: "Saving" } },
+  {
+    $lookup: {
+      from: "customers",
+      localField: "cust_id",
+      foreignField: "cust_id",
+      as: "customer_details"
+    }
+  }
+]);
+============================================================
+db.accounts.countDocuments({ branch: "Nashik", type: "Loan" });
+============================================================
+db.accounts.countDocuments({ branch: "Nashik", loan: true });
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------
+Slip_8  :--->
+-----------------------------------------------------------------------------------------------------------------------------------
+db.items.insertMany([
+  { item_id: 1, name: "Planner", tags: 3, status: "A", height: 10 },
+  { item_id: 2, name: "Notebook", tags: 6, status: "B", height: 7 },
+  { item_id: 3, name: "Marker", tags: 2, status: "A", height: 9 },
+  { item_id: 4, name: "Whiteboard", tags: 4, status: "B", height: 12 },
+  { item_id: 5, name: "Diary", tags: 7, status: "A", height: 6 }
+]);
+============================================================
+db.categories.insertMany([
+  { cat_id: 1, category: "Office Supplies" },
+  { cat_id: 2, category: "Stationary" },
+  { cat_id: 3, category: "Books" },
+  { cat_id: 4, category: "Tools" },
+  { cat_id: 5, category: "Electronics" }
+]);
+============================================================
+db.warehouses.insertMany([
+  { wid: 1, name: "Nashik Warehouse",  items: [{ item_id: 1, qty: 15 }, { item_id: 2, qty: 400 }] },
+  { wid: 2, name: "Mumbai Warehouse",  items: [{ item_id: 1, qty: 50 }, { item_id: 3, qty: 100 }] },
+  { wid: 3, name: "Pune Warehouse",    items: [{ item_id: 4, qty: 350 }, { item_id: 5, qty: 250 }] },
+  { wid: 4, name: "Nagpur Warehouse",  items: [{ item_id: 2, qty: 30 }, { item_id: 3, qty: 500 }] },
+  { wid: 5, name: "Thane Warehouse",   items: [{ item_id: 1, qty: 10 }, { item_id: 4, qty: 40 }] }
+]);
+============================================================
+db.warehouses.aggregate([
+  { $unwind: "$items" },
+  { $match: { "items.qty": { $gt: 300 } } },
+  {
+    $lookup: {
+      from: "items",
+      localField: "items.item_id",
+      foreignField: "item_id",
+      as: "item_details"
+    }
+  }
+]);
+============================================================
+db.items.find({ tags: { $lt: 5 } });
+============================================================
+db.warehouses.aggregate([
+  { $unwind: "$items" },
+  {
+    $lookup: {
+      from: "items",
+      localField: "items.item_id",
+      foreignField: "item_id",
+      as: "item_details"
+    }
+  },
+  { $unwind: "$item_details" },
+  {
+    $match: {
+      $or: [
+        { "item_details.status": "B" },
+        {
+          $and: [
+            { "items.qty": { $lt: 50 } },
+            { "item_details.height": { $gt: 8 } }
+          ]
+        }
+      ]
+    }
+  }
+]);
+============================================================
+var pid = db.items.findOne({ name: "Planner" }).item_id;
+============================================================
+db.warehouses.find({
+  items: {
+    $elemMatch: { item_id: pid, qty: { $lt: 20 } }
+  }
+});
+
+
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------
+Slip_9  :---->
+----------------------------------------------------------------------------------------------------------------------------------
+db.customers.insertMany([
+  { cust_id: 1, name: "Dhananjay Patil", city: "Pimpri", address: "Pimpri Colony", contact: "9823000001" },
+  { cust_id: 2, name: "Devika Shinde", city: "Pune", address: "Karve Nagar", contact: "9823000002" },
+  { cust_id: 3, name: "Amit More", city: "Nashik", address: "Trimurti Chowk", contact: "9823000003" },
+  { cust_id: 4, name: "Darshan Pawar", city: "Pimpri", address: "Akurdi", contact: "9823000004" },
+  { cust_id: 5, name: "Kiran Joshi", city: "Mumbai", address: "Andheri East", contact: "9823000005" },
+  { cust_id: 6, name: "Deepak Patil", city: "Pimpri", address: "Nigdi Sector 25", contact: "9823000006" },
+  { cust_id: 7, name: "Suresh Deshmukh", city: "Thane", address: "Ghodbunder", contact: "9823000007" },
+  { cust_id: 8, name: "Dhruv Kulkarni", city: "Pune", address: "Baner", contact: "9823000008" },
+  { cust_id: 9, name: "Rohit Patil", city: "Pimpri", address: "Ravet", contact: "9823000009" },
+  { cust_id: 10, name: "Dolly Dixit", city: "Pune", address: "Wakad", contact: "9823000010" }
+]);
+============================================================
+db.loans.insertMany([
+  { loan_id: 101, cust_id: 1, loan_type: "Home Loan", loan_amt: 950000 },
+  { loan_id: 102, cust_id: 2, loan_type: "Car Loan", loan_amt: 450000 },
+  { loan_id: 103, cust_id: 3, loan_type: "Education Loan", loan_amt: 300000 },
+  { loan_id: 104, cust_id: 4, loan_type: "Personal Loan", loan_amt: 200000 },
+  { loan_id: 105, cust_id: 5, loan_type: "Gold Loan", loan_amt: 150000 },
+  { loan_id: 106, cust_id: 6, loan_type: "Business Loan", loan_amt: 1200000 },
+  { loan_id: 107, cust_id: 7, loan_type: "Car Loan", loan_amt: 350000 },
+  { loan_id: 108, cust_id: 8, loan_type: "Personal Loan", loan_amt: 180000 },
+  { loan_id: 109, cust_id: 9, loan_type: "Home Loan", loan_amt: 800000 },
+  { loan_id: 110, cust_id: 10, loan_type: "Business Loan", loan_amt: 250000 }
+]);
+============================================================
+db.customers.find({ name: /^D/ });
+============================================================
+db.customers.find({ city: "Pimpri" }).sort({ name: -1 });
+============================================================
+db.customers.aggregate([
+  { $match: { city: "Pimpri" } },
+  { $sort: { name: -1 } }
+]);
+============================================================
+db.loans.aggregate([
+  { $sort: { loan_amt: -1 } },
+  { $limit: 1 },
+  {
+    $lookup: {
+      from: "customers",
+      localField: "cust_id",
+      foreignField: "cust_id",
+      as: "customer_details"
+    }
+  }
+]);
+============================================================
+var patil_ids = db.loans.find({ loan_amt: { $gt: 100000 } })
+                       .map(l => l.cust_id);
+============================================================
+db.customers.updateMany(
+  { name: /Patil/i, cust_id: { $in: patil_ids } },
+  { $set: { address: "Address Updated Successfully" } }
+);
+
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------
+Slip_10   :----->
+-------------------------------------------------------------------------------------------------------------------------------------
+{
+  _id: ObjectId(),
+  name: "Amit Shah",
+  city: "Pune",
+  last_purchase_date: "2023-08-15",
+  billamt: 45000,
+  purchased_products: [
+    { product_id: ObjectId(), qty: 1 }
+  ]
+}
+============================================================
+{
+  _id: ObjectId(),
+  brand_name: "Samsung",
+  rating: 4.5
+}
+============================================================
+{
+  _id: ObjectId(),
+  product_name: "Samsung TV",
+  brand_id: ObjectId(),
+  warranty: "1 year",
+  rating: 4.7,
+  price: 55000
+}
+============================================================
+db.brands.insertMany([
+ { brand_name: "Samsung", rating: 4.7 },
+ { brand_name: "Sony", rating: 4.8 },
+ { brand_name: "Apple", rating: 4.9 },
+ { brand_name: "LG", rating: 4.6 },
+ { brand_name: "Boat", rating: 4.5 }
+])
+============================================================
+db.products.insertMany([
+ { product_name: "Samsung TV", brand_id: ObjectId("..."), warranty: "1 year", rating: 4.7, price: 55000 },
+ { product_name: "Sony Headphones", brand_id: ObjectId("..."), warranty: "6 months", rating: 4.8, price: 12000 },
+ { product_name: "iPhone 13", brand_id: ObjectId("..."), warranty: "1 year", rating: 4.9, price: 70000 },
+ { product_name: "LG Refrigerator", brand_id: ObjectId("..."), warranty: "2 years", rating: 4.6, price: 40000 },
+ { product_name: "Boat Earbuds", brand_id: ObjectId("..."), warranty: "1 year", rating: 4.5, price: 2500 }
+])
+============================================================
+db.customers.insertMany([
+ { name: "Amit Shah", city: "Pune", last_purchase_date: "2023-08-15", billamt: 45000 },
+ { name: "Deepak Kumar", city: "Mumbai", last_purchase_date: "2023-08-15", billamt: 52000 },
+ { name: "Rohit Desai", city: "Nashik", last_purchase_date: "2023-07-10", billamt: 30000 },
+ { name: "Neha Patil", city: "Pune", last_purchase_date: "2023-08-20", billamt: 75000 },
+ { name: "Divya K", city: "Pimpri", last_purchase_date: "2023-08-15", billamt: 60000 }
+])
+============================================================
+db.products.find(
+  { warranty: "1 year" },
+  { product_name: 1, _id: 0 }
+)
+============================================================
+db.customers.find(
+  { last_purchase_date: "2023-08-15" },
+  { name: 1, _id: 0 }
+)
+============================================================
+db.products.find().sort({ rating: -1 }).limit(1)
+============================================================
+db.products.aggregate([
+  { $match: { rating: 4.9 } },
+  {
+    $lookup: {
+      from: "brands",
+      localField: "brand_id",
+      foreignField: "_id",
+      as: "brand_details"
+    }
+  },
+  { $project: { product_name: 1, "brand_details.brand_name": 1 } }
+])
+============================================================
+db.customers.find(
+  { city: "Pune", billamt: { $gt: 50000 } },
+  { name: 1, city: 1, billamt: 1 }
+)
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------
+Slip_11     :--->
+-------------------------------------------------------------------------------------------------------------------------------------
+{
+  _id: ObjectId(),
+  pid: 101,
+  pname: "Laptop",
+  price: 45000,
+  stock: 20
+}
+=======================================================
+{
+  _id: ObjectId(),
+  cid: 501,
+  name: "Mr. Rajiv",
+  city: "Pune",
+  phone: "9876543210"
+}
+==========================================================
+{
+  _id: ObjectId(),
+  oid: 1001,
+  cid: 501,
+  pid: 101,
+  quantity: 2,
+  total: 90000,
+  status: "processed"  // OR "pending"
+}
+=============================================================
+{
+  _id: ObjectId(),
+  invoice_id: 2001,
+  oid: 1001,
+  cid: 501,
+  invoice_date: "2024-08-20",
+  amount: 90000
+}
+=================================================================
+db.products.insertMany([
+  { pid: 101, pname: "Laptop", price: 45000, stock: 20 },
+  { pid: 102, pname: "Printer", price: 8000, stock: 15 },
+  { pid: 103, pname: "Tablet", price: 20000, stock: 25 },
+  { pid: 104, pname: "Smartphone", price: 30000, stock: 30 },
+  { pid: 105, pname: "Scanner", price: 12000, stock: 10 }
+]);
+====================================================================
+db.customers.insertMany([
+  { cid: 501, name: "Mr. Rajiv", city: "Pune", phone: "9876543210" },
+  { cid: 502, name: "Rohit", city: "Nashik", phone: "9865321470" },
+  { cid: 503, name: "Sneha", city: "Mumbai", phone: "9856123098" },
+  { cid: 504, name: "Amit", city: "Pune", phone: "9823456712" },
+  { cid: 505, name: "Priya", city: "Nashik", phone: "9812349876" }
+]);
+======================================================================
+db.orders.insertMany([
+  { oid: 1001, cid: 501, pid: 101, quantity: 1, total: 45000, status: "processed" },
+  { oid: 1002, cid: 502, pid: 103, quantity: 2, total: 40000, status: "pending" },
+  { oid: 1003, cid: 503, pid: 104, quantity: 1, total: 30000, status: "processed" },
+  { oid: 1004, cid: 504, pid: 102, quantity: 3, total: 24000, status: "pending" },
+  { oid: 1005, cid: 501, pid: 105, quantity: 1, total: 12000, status: "processed" }
+]);
+========================================================================
+db.invoices.insertMany([
+  { invoice_id: 2001, oid: 1001, cid: 501, invoice_date: "2024-07-01", amount: 45000 },
+  { invoice_id: 2002, oid: 1003, cid: 503, invoice_date: "2024-07-02", amount: 30000 },
+  { invoice_id: 2003, oid: 1005, cid: 501, invoice_date: "2024-07-05", amount: 12000 },
+  { invoice_id: 2004, oid: 1010, cid: 504, invoice_date: "2024-07-06", amount: 15000 },
+  { invoice_id: 2005, oid: 1020, cid: 505, invoice_date: "2024-07-07", amount: 18000 }
+]);
+===========================================================================
+db.products.find()
+===========================================================================
+db.orders.find({ total: { $gt: 20000 } })
+===========================================================================
+db.orders.find({ status: "pending" })
+===========================================================================
+db.orders.aggregate([
+  {
+    $lookup: {
+      from: "invoices",
+      localField: "oid",
+      foreignField: "oid",
+      as: "invoice_info"
+    }
+  },
+  {
+    $match: { invoice_info: { $size: 0 } }
+  }
+])
+=============================================================================
+var rajiv = db.customers.findOne({ name: "Mr. Rajiv" }).cid;
+=============================================================================
+db.orders.aggregate([
+  { $match: { cid: rajiv } },
+  {
+    $lookup: {
+      from: "invoices",
+      localField: "oid",
+      foreignField: "oid",
+      as: "invoice_details"
+    }
+  }
+])
+
+
+
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------------
+Slip_12   :---->
+-------------------------------------------------------------------------------------------------------------------------------------------
+{
+  _id: ObjectId(),
+  name: "Akshay Kumar",
+  age: 55,
+  movies: [
+    { movie_id: ObjectId(), role: "Lead Actor" }
+  ]
+}
+============================================================
+{
+  _id: ObjectId(),
+  name: "Karan Johar",
+  company: "Dharma Productions",
+  produced_movies: [
+    { movie_id: ObjectId(), year: 2023 }
+  ]
+}
+============================================================
+{
+  _id: ObjectId(),
+  title: "Sooryavanshi",
+  budget: 150000000,
+  year: 2022,
+  actors: [ ObjectId(), ObjectId() ],
+  producers: [ ObjectId(), ObjectId() ]
+}
+============================================================
+db.movies.insertMany([
+  {
+    title: "Movie A", budget: 150, year: 2023,
+    actors: [], producers: []
+  },
+  {
+    title: "Movie B", budget: 180, year: 2022,
+    actors: [], producers: []
+  },
+  {
+    title: "Movie C", budget: 120, year: 2023,
+    actors: [], producers: []
+  },
+  {
+    title: "Movie D", budget: 200, year: 2021,
+    actors: [], producers: []
+  },
+  {
+    title: "Movie E", budget: 200, year: 2023,
+    actors: [], producers: []
+  }
+])
+============================================================
+db.actors.insertMany([
+  { name: "Akshay", age: 55, movies: [] },
+  { name: "Salman", age: 57, movies: [] },
+  { name: "Ajay Devgan", age: 54, movies: [] },
+  { name: "Katrina Kaif", age: 39, movies: [] },
+  { name: "John Abraham", age: 50, movies: [] }
+])
+============================================================
+db.producers.insertMany([
+  { name: "Karan Johar", company: "Dharma Productions", produced_movies: [] },
+  { name: "Aditya Chopra", company: "YRF", produced_movies: [] },
+  { name: "Sajid Nadiadwala", company: "NGE", produced_movies: [] },
+  { name: "Bhushan Kumar", company: "T-Series", produced_movies: [] },
+  { name: "Farhan Akhtar", company: "Excel Entertainment", produced_movies: [] }
+])
+============================================================
+db.movies.updateOne(
+  { title: "Movie A" },
+  {
+    $set: {
+      actors: [
+        ObjectId("actor1_id"),
+        ObjectId("actor2_id")
+      ],
+      producers: [
+        ObjectId("prod1_id"),
+        ObjectId("prod2_id")
+      ]
+    }
+  }
+)
+============================================================
+db.movies.find().sort({budget: -1}).limit(1)
+============================================================
+db.movies.find(
+  { budget: 200 },
+  { title: 1, _id: 0 }
+)
+============================================================
+db.producers.aggregate([
+  { $unwind: "$produced_movies" },
+  {
+    $group: {
+      _id: { prod: "$name", year: "$produced_movies.year" },
+      count: { $sum: 1 },
+      details: { $first: "$$ROOT" }
+    }
+  },
+  { $match: { count: { $gt: 1 } } },
+  { $project: { details: 1, _id: 0 } }
+])
+============================================================
+var ak = db.actors.findOne({ name: "Akshay" })
+var movieIds = ak.movies.map(m => m.movie_id)
+============================================================
+db.actors.find(
+  { "movies.movie_id": { $in: movieIds }, name: { $ne: "Akshay" } },
+  { name: 1, _id: 0 }
+)
+============================================================
+db.movies.find(
+  { $where: "this.producers.length > 1" },
+  { title: 1, _id: 0 }
+)
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+Slip_13    :--->
+----------------------------------------------------------------------------------------------------------------------------------------
+{
+  _id: ObjectId(),
+  name: "Amit Sharma",
+  class: "FY",
+  competitions: [
+    {
+      compId: ObjectId("..."),
+      position: 1
+    }
+  ]
+}
+===================================================================
+{
+  _id: ObjectId(),
+  compName: "Programming",
+  participants: [
+    { studentId: ObjectId("..."), position: 1 },
+    { studentId: ObjectId("..."), position: 2 }
+  ]
+}
+======================================================================
+db.students.insertMany([
+  { name: "Amit Sharma", class: "FY", competitions: [] },
+  { name: "Priya Desai", class: "SY", competitions: [] },
+  { name: "Rahul Patil", class: "TY", competitions: [] },
+  { name: "Sneha Kulkarni", class: "FY", competitions: [] },
+  { name: "Vikas Yadav", class: "SY", competitions: [] },
+  { name: "Megha Jain", class: "FY", competitions: [] },
+  { name: "Sameer Khan", class: "TY", competitions: [] },
+  { name: "Riya Shah", class: "FY", competitions: [] },
+  { name: "Nikhil Joshi", class: "SY", competitions: [] },
+  { name: "Tanvi More", class: "FY", competitions: [] }
+])
+=======================================================================
+db.competitions.insertMany([
+  { compName: "Programming", participants: [] },
+  { compName: "E-Rangoli", participants: [] },
+  { compName: "Debate", participants: [] },
+  { compName: "Quiz", participants: [] },
+  { compName: "Dance", participants: [] },
+  { compName: "Singing", participants: [] },
+  { compName: "Poster Making", participants: [] },
+  { compName: "Photography", participants: [] },
+  { compName: "Sports", participants: [] },
+  { compName: "Drama", participants: [] }
+])
+==========================================================================
+db.competitions.updateOne(
+ { compName: "Programming" },
+ { $set: { participants: [
+      { studentId: db.students.findOne({name:"Amit Sharma"})._id , position:1 },
+      { studentId: db.students.findOne({name:"Priya Desai"})._id , position:2 },
+      { studentId: db.students.findOne({name:"Rahul Patil"})._id , position:3 },
+      { studentId: db.students.findOne({name:"Riya Shah"})._id , position:4 }
+ ]}}
+)
+============================================================================
+db.competitions.aggregate([
+  {
+    $project: {
+      compName: 1,
+      avgParticipants: { $size: "$participants" }
+    }
+  }
+])
+==============================================================================
+db.competitions.aggregate([
+  { $match: { compName: "Programming" } },
+  { $project: { totalStudents: { $size: "$participants" } } }
+])
+=================================================================================
+db.competitions.aggregate([
+  { $unwind: "$participants" },
+  { $match: { "participants.position": { $lte: 3 } } },
+  {
+    $lookup: {
+      from: "students",
+      localField: "participants.studentId",
+      foreignField: "_id",
+      as: "student"
+    }
+  },
+  { $unwind: "$student" },
+  {
+    $project: {
+      compName: 1,
+      winnerName: "$student.name",
+      position: "$participants.position"
+    }
+  },
+  { $sort: { compName: 1, position: 1 } }
+])
+======================================================================
+db.competitions.aggregate([
+  { $match: { compName: "E-Rangoli" } },
+  { $unwind: "$participants" },
+  {
+    $lookup: {
+      from: "students",
+      localField: "participants.studentId",
+      foreignField: "_id",
+      as: "stud"
+    }
+  },
+  { $unwind: "$stud" },
+  { $match: { "stud.class": "FY" } },
+  {
+    $project: {
+      studentName: "$stud.name",
+      class: "$stud.class"
+    }
+  }
+])
+
+
+
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+Slip_14 :------>
+-------------------------------------------------------------------------------------------------------------------------------------------
+(Student)-[:APPLIED_FOR]->(Scholarship)
+(Student)-[:BENEFITTED_FROM]->(Scholarship)
+(Student)-[:RECOMMENDED_TO]->(Student)
+==========================================================
+CREATE
+  (s1:Student {name: 'Rohan', category: 'OBC', income: 150000}),
+  (s2:Student {name: 'Priya', category: 'SC', income: 120000}),
+  (s3:Student {name: 'Amit', category: 'OBC', income: 180000}),
+  (s4:Student {name: 'Sneha', category: 'General', income: 200000});
+============================================================
+CREATE
+  (sch1:Scholarship {name: 'Post Matric OBC', category: 'OBC', income_limit: 250000}),
+  (sch2:Scholarship {name: 'Minority Scholarship', category: 'Minority', income_limit: 200000}),
+  (sch3:Scholarship {name: 'Merit Scholarship', category: 'General', income_limit: 300000});
+=============================================================
+MATCH (s1:Student {name:'Rohan'}), (sch1:Scholarship {name:'Post Matric OBC'})
+CREATE (s1)-[:APPLIED_FOR {date:'2020-06-10'}]->(sch1);
+
+MATCH (s1), (sch1)
+CREATE (s1)-[:BENEFITTED_FROM {year:'2020-2021'}]->(sch1);
+
+MATCH (s1),(s3)
+CREATE (s1)-[:RECOMMENDED_TO {date:'2020-08-15'}]->(s3);
+
+MATCH (s2:Student {name:'Priya'}), (sch2:Scholarship {name:'Minority Scholarship'})
+CREATE (s2)-[:BENEFITTED_FROM {year:'2020-2021'}]->(sch2);
+=============================================================
+MATCH (s:Scholarship {category:'OBC'})
+RETURN s.name;
+==============================================================
+MATCH (:Scholarship {name:'Post Matric OBC'})<-[:BENEFITTED_FROM {year:'2020-2021'}]-(st:Student)
+RETURN count(st) AS Benefitted_Count;
+=================================================================
+MATCH (s:Scholarship {name:'Minority Scholarship'})
+SET s.income_limit = 250000
+RETURN s;
+==================================================================
+MATCH (st:Student)-[:BENEFITTED_FROM]->(sch:Scholarship)
+RETURN sch.name AS Scholarship, count(st) AS Total_Students
+ORDER BY Total_Students DESC
+LIMIT 1;
+
+
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------
+Slip_15   :----->
+-------------------------------------------------------------------------------------------------------------------------------
+db.movies.insertMany([
+  {
+    _id: ObjectId(),
+    title: "DDLJ",
+    releaseYear: 1995,
+    business: 1200000000,
+    awards: 10
+  },
+  {
+    _id: ObjectId(),
+    title: "Kal Ho Naa Ho",
+    releaseYear: 2003,
+    business: 950000000,
+    awards: 8
+  },
+  {
+    _id: ObjectId(),
+    title: "Chak De India",
+    releaseYear: 2007,
+    business: 850000000,
+    awards: 6
+  },
+  {
+    _id: ObjectId(),
+    title: "3 Idiots",
+    releaseYear: 2009,
+    business: 2000000000,
+    awards: 14
+  },
+  {
+    _id: ObjectId(),
+    title: "Pathaan",
+    releaseYear: 2023,
+    business: 1050000000,
+    awards: 5
+  }
+])
+======================================================================
+db.actors.insertMany([
+  {
+    _id: ObjectId(),
+    name: "Shahrukh Khan",
+    acted_in: []
+  },
+  {
+    _id: ObjectId(),
+    name: "Kajol",
+    acted_in: []
+  },
+  {
+    _id: ObjectId(),
+    name: "Aamir Khan",
+    acted_in: []
+  },
+  {
+    _id: ObjectId(),
+    name: "Salman Khan",
+    acted_in: []
+  },
+  {
+    _id: ObjectId(),
+    name: "Preity Zinta",
+    acted_in: []
+  }
+])
+================================================================
+db.actors.updateOne(
+  { name: "Shahrukh Khan" },
+  {
+    $set: {
+      acted_in: [
+        { movieId: db.movies.findOne({ title: "DDLJ" })._id, role: "Raj" },
+        { movieId: db.movies.findOne({ title: "Kal Ho Naa Ho" })._id, role: "Naina" },
+        { movieId: db.movies.findOne({ title: "Chak De India" })._id, role: "Kabir Khan" },
+        { movieId: db.movies.findOne({ title: "Pathaan" })._id, role: "Pathaan" }
+      ]
+    }
+  }
+)
+==================================================================
+db.movies.find().sort({ business: -1 }).limit(1)
+=====================================================================
+db.movies.aggregate([
+  {
+    $lookup: {
+      from: "actors",
+      localField: "_id",
+      foreignField: "acted_in.movieId",
+      as: "actors"
+    }
+  }
+])
+=====================================================================
+db.actors.aggregate([
+  { $match: { name: "Shahrukh Khan" } },
+  { $unwind: "$acted_in" },
+  {
+    $lookup: {
+      from: "movies",
+      localField: "acted_in.movieId",
+      foreignField: "_id",
+      as: "movie"
+    }
+  },
+  { $unwind: "$movie" },
+  { $project: { _id: 0, movie: "$movie.title" } }
+])
+===========================================================================
+db.movies.find({ awards: { $gt: 2 } })
+
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------
+Slip-16   :----->
+-----------------------------------------------------------------------------------------------------------------------------------------
+db.industry.insertMany([
+  { _id: ObjectId(), name: "Swiggy" },
+  { _id: ObjectId(), name: "Zomato" }
+])
+======================================================================
+db.restaurants.insertMany([
+  { _id: ObjectId(), name: "Dominos", area: "Pune", rating: 4.5, industryId: db.industry.findOne({name:"Swiggy"})._id },
+  { _id: ObjectId(), name: "KFC", area: "Pune", rating: 4.0, industryId: db.industry.findOne({name:"Zomato"})._id },
+  { _id: ObjectId(), name: "Burger King", area: "Mumbai", rating: 3.8, industryId: db.industry.findOne({name:"Swiggy"})._id },
+  { _id: ObjectId(), name: "MH12", area: "Pune", rating: 4.7, industryId: db.industry.findOne({name:"Swiggy"})._id }
+])
+============================================================================
+db.customers.insertMany([
+  { _id: ObjectId(), name: "Sagar", city: "Pune", recommended: [] },
+  { _id: ObjectId(), name: "Sneha", city: "Pune", recommended: [] },
+  { _id: ObjectId(), name: "Rahul", city: "Mumbai", recommended: [] },
+  { _id: ObjectId(), name: "Soniya", city: "Pune", recommended: [] },
+  { _id: ObjectId(), name: "Amit", city: "Pune", recommended: [] }
+])
+===========================================================================
+db.orders.insertMany([
+  {
+    _id: ObjectId(),
+    customerId: db.customers.findOne({name:"Sagar"})._id,
+    restaurantId: db.restaurants.findOne({name:"Dominos"})._id,
+    date: "1/1/2023",
+    amount: 450
+  },
+  {
+    _id: ObjectId(),
+    customerId: db.customers.findOne({name:"Sneha"})._id,
+    restaurantId: db.restaurants.findOne({name:"KFC"})._id,
+    date: "2/1/2023",
+    amount: 700
+  },
+  {
+    _id: ObjectId(),
+    customerId: db.customers.findOne({name:"Soniya"})._id,
+    restaurantId: db.restaurants.findOne({name:"MH12"})._id,
+    date: "1/1/2023",
+    amount: 550
+  }
+])
+================================================================
+db.offers.insertMany([
+  { _id: ObjectId(), name: "New Year Offer", discount: 20 },
+  { _id: ObjectId(), name: "Festive Offer", discount: 10 }
+])
+=================================================================
+db.orders.distinct("customerId", { date: "1/1/2023" }).length
+=================================================================
+db.orders.aggregate([
+  {
+    $lookup: {
+      from: "customers",
+      localField: "customerId",
+      foreignField: "_id",
+      as: "customer"
+    }
+  },
+  { $unwind: "$customer" },
+  {
+    $lookup: {
+      from: "restaurants",
+      localField: "restaurantId",
+      foreignField: "_id",
+      as: "rest"
+    }
+  },
+  { $unwind: "$rest" },
+  {
+    $lookup: {
+      from: "industry",
+      localField: "rest.industryId",
+      foreignField: "_id",
+      as: "ind"
+    }
+  },
+  { $unwind: "$ind" },
+  {
+    $match: {
+      "customer.name": /^S/i,
+      "ind.name": "Swiggy"
+    }
+  },
+  { $project: { _id: 0, name: "$customer.name" } }
+])
+=============================================================
+db.restaurants.find({ rating: { $gte: 4 } }, { name: 1, rating: 1 })
+===============================================================
+recommended: [ restaurantId1, restaurantId2 ]
+=================================================================
+db.customers.aggregate([
+  { $unwind: "$recommended" },
+  {
+    $lookup: {
+      from: "restaurants",
+      localField: "recommended",
+      foreignField: "_id",
+      as: "rest"
+    }
+  },
+  { $unwind: "$rest" },
+  { $match: { "rest.area": "Pune" } },
+  {
+    $group: {
+      _id: "$rest.name",
+      totalRecommendations: { $sum: 1 }
+    }
+  },
+  { $sort: { totalRecommendations: -1 } },
+  { $limit: 1 }
+])
+
+
+
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------
+Slip_17   :---->
+-------------------------------------------------------------------------------------------------------------------------------------
+CREATE
+ (a1:Author {name:'R.K. Narayan', experience:10}),
+ (a2:Author {name:'Arun Rao', experience:6}),
+ (a3:Author {name:'Neel Patel', experience:4});
+=========================================================
+CREATE
+ (b1:Book {title:'Jungle Comics', genre:'Comics', year:2019}),
+ (b2:Book {title:'History of India', genre:'History', year:2020}),
+ (b3:Book {title:'Space Adventures', genre:'Comics', year:2021});
+==========================================================
+CREATE
+ (p1:Publisher {name:'Sage Publications', location:'Delhi'}),
+ (p2:Publisher {name:'Navneet Publishers', location:'Mumbai'}),
+ (p3:Publisher {name:'National House', location:'Pune'});
+===========================================================
+CREATE
+ (r1:Reader {name:'Rohit', city:'Nashik'}),
+ (r2:Reader {name:'Priya', city:'Pune'}),
+ (r3:Reader {name:'Swara', city:'Nashik'});
+===========================================================
+MATCH (a1:Author {name:'R.K. Narayan'}), (b1:Book {title:'Jungle Comics'})
+CREATE (a1)-[:WROTE]->(b1);
+
+MATCH (a2:Author {name:'Arun Rao'}), (b3:Book {title:'Space Adventures'})
+CREATE (a2)-[:WROTE]->(b3);
+=======================================================================
+MATCH (p1:Publisher {name:'Sage Publications'}), (b2:Book {title:'History of India'})
+CREATE (p1)-[:PUBLISHED {year:2020}]->(b2);
+
+MATCH (p2:Publisher {name:'Navneet Publishers'}), (b1:Book {title:'Jungle Comics'})
+CREATE (p2)-[:PUBLISHED {year:2019}]->(b1);
+======================================================================
+MATCH (r1:Reader {name:'Rohit'}), (b1:Book {title:'Jungle Comics'})
+CREATE (r1)-[:READ {date:'2023-01-15'}]->(b1),
+       (r1)-[:REVIEWED {rating:4, comment:'Nice comic!'}]->(b1);
+
+MATCH (r2:Reader {name:'Priya'}), (b2:Book {title:'History of India'})
+CREATE (r2)-[:READ]->(b2),
+       (r2)-[:REVIEWED {rating:5}]->(b2);
+
+MATCH (r3:Reader {name:'Swara'}), (b1:Book {title:'Jungle Comics'})
+CREATE (r3)-[:REVIEWED {rating:2}]->(b1);
+======================================================================
+MATCH (a:Author)-[:WROTE]->(b:Book {genre:'Comics'})
+RETURN a.name;
+=======================================================================
+MATCH (:Publisher {name:'Sage Publications'})-[:PUBLISHED]->(b:Book {title:'History of India'})
+MATCH (r:Reader)-[:READ]->(b)
+RETURN count(r) AS Total_Readers;
+==========================================================================
+MATCH (p:Publisher)
+WHERE p.name STARTS WITH 'N'
+RETURN p.name;
+=======================================================================
+MATCH (r:Reader)-[rev:REVIEWED]->(b:Book {title:'Jungle Comics'})
+WHERE rev.rating >= 3
+RETURN r.name, rev.rating;
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------------
+Slip_18   :---->
+---------------------------------------------------------------------------------------------------------------------------------------------
+CREATE
+ (d1:Doctor {name:'Dr. Shinde', area:'Kothrud', experience:10}),
+ (d2:Doctor {name:'Dr. Patil', area:'Serene Meadows', experience:12}),
+ (d3:Doctor {name:'Dr. Kulkarni', area:'Baner', experience:7}),
+ (d4:Doctor {name:'Dr. Deshmukh', area:'Serene Meadows', experience:9});
+====================================================================
+CREATE
+ (s1:Specialization {name:'Orthopedic'}),
+ (s2:Specialization {name:'Pediatric'}),
+ (s3:Specialization {name:'Gynaec'}),
+ (s4:Specialization {name:'ENT'});
+======================================================================
+CREATE
+ (h1:Hospital {name:'City Hospital', area:'Kothrud'}),
+ (h2:Hospital {name:'Seren Medows Hospital', area:'Serene Meadows'}),
+ (h3:Hospital {name:'Ruby Hall', area:'Pune'}),
+ (c1:Clinic {name:'Health Hub Clinic', area:'Baner'});
+========================================================================
+CREATE
+ (p1:Person {name:'Rohit', city:'Pune'}),
+ (p2:Person {name:'Sneha', city:'Nashik'}),
+ (p3:Person {name:'Amit', city:'Pune'});
+========================================================================
+MATCH (d1:Doctor {name:'Dr. Shinde'}),(s1:Specialization {name:'Orthopedic'})
+CREATE (d1)-[:HAS_SPECIALIZATION]->(s1);
+
+MATCH (d2),(s2)
+WHERE d2.name='Dr. Patil' AND s2.name='Pediatric'
+CREATE (d2)-[:HAS_SPECIALIZATION]->(s2);
+
+MATCH (d4),(s2)
+WHERE d4.name='Dr. Deshmukh'
+CREATE (d4)-[:HAS_SPECIALIZATION]->(s2);
+==========================================================================
+MATCH (d1),(h1) CREATE (d1)-[:VISITS {days:'Mon-Fri'}]->(h1);
+MATCH (d2),(h2) CREATE (d2)-[:VISITS {days:'Tue-Thu'}]->(h2);
+MATCH (d4),(h2) CREATE (d4)-[:VISITS {days:'Mon-Wed'}]->(h2);
+MATCH (d3),(h3) CREATE (d3)-[:VISITS]->(h3);
+==========================================================================
+MATCH (d3),(c1)
+CREATE (d3)-[:OWNS]->(c1);
+==========================================================================
+MATCH (p1),(d2)
+CREATE (p1)-[:RECOMMENDS {rating:5, comment:'Best Pediatrician'}]->(d2);
+
+MATCH (p2),(d4)
+CREATE (p2)-[:RECOMMENDS {rating:4}]->(d4);
+
+MATCH (p3),(d2)
+CREATE (p3)-[:RECOMMENDS {rating:3}]->(d2);
+============================================================================
+MATCH (d:Doctor)-[:HAS_SPECIALIZATION]->(:Specialization {name:'Orthopedic'})
+WHERE d.area = 'Kothrud'
+RETURN d.name;
+============================================================================
+MATCH (d:Doctor)-[:HAS_SPECIALIZATION]->(s:Specialization {name:'Pediatric'})
+RETURN d.name;
+===========================================================================
+MATCH (p:Person)-[r:RECOMMENDS]->(d:Doctor)-[:HAS_SPECIALIZATION]->(:Specialization {name:'Pediatric'})
+WHERE d.area = 'Serene Meadows'
+RETURN d.name, count(r) AS recommendations
+ORDER BY recommendations DESC
+LIMIT 1;
+==========================================================================
+MATCH (d:Doctor)-[:VISITS]->(h:Hospital)
+WITH d, count(h) AS totalHospitals
+WHERE totalHospitals > 2
+RETURN d.name, totalHospitals;
+
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------------
+Slip_19   :---->
+--------------------------------------------------------------------------------------------------------------------------------------
+db.laptops.insertMany([
+  {
+    _id: ObjectId(),
+    company: "DELL",
+    model: "Inspiron 5518",
+    characteristics: {
+      ram: "16GB",
+      storage: "512GB SSD",
+      processor: "i7",
+      screen: "15.6 inch"
+    }
+  },
+  {
+    _id: ObjectId(),
+    company: "HP",
+    model: "Pavilion 14",
+    characteristics: {
+      ram: "8GB",
+      storage: "256GB SSD",
+      processor: "i5",
+      screen: "14 inch"
+    }
+  },
+  {
+    _id: ObjectId(),
+    company: "Lenovo",
+    model: "ThinkPad T14",
+    characteristics: {
+      ram: "16GB",
+      storage: "1TB SSD",
+      processor: "Ryzen 7",
+      screen: "14 inch"
+    }
+  }
+])
+==================================================================
+db.customers.insertMany([
+  { _id: ObjectId(), name: "Rohit", city: "Pune" },
+  { _id: ObjectId(), name: "Neha", city: "Mumbai" },
+  { _id: ObjectId(), name: "Sagar", city: "Pune" },
+  { _id: ObjectId(), name: "Amit", city: "Nashik" }
+])
+=====================================================================
+db.purchases.insertMany([
+  {
+    _id: ObjectId(),
+    customerId: db.customers.findOne({name:"Rohit"})._id,
+    laptopId: db.laptops.findOne({company: "DELL"})._id,
+    date: "26/01/2023"
+  },
+  {
+    _id: ObjectId(),
+    customerId: db.customers.findOne({name:"Neha"})._id,
+    laptopId: db.laptops.findOne({company: "HP"})._id,
+    date: "26/01/2023"
+  },
+  {
+    _id: ObjectId(),
+    customerId: db.customers.findOne({name:"Sagar"})._id,
+    laptopId: db.laptops.findOne({company: "DELL"})._id,
+    date: "10/02/2023"
+  }
+])
+====================================================================
+db.ratings.insertMany([
+  {
+    customerId: db.customers.findOne({name: "Rohit"})._id,
+    laptopId: db.laptops.findOne({company: "DELL"})._id,
+    rating: 5
+  },
+  {
+    customerId: db.customers.findOne({name: "Neha"})._id,
+    laptopId: db.laptops.findOne({company: "HP"})._id,
+    rating: 4
+  }
+])
+========================================================================
+db.recommendations.insertMany([
+  {
+    customerId: db.customers.findOne({name: "Rohit"})._id,
+    laptopId: db.laptops.findOne({company: "DELL"})._id
+  },
+  {
+    customerId: db.customers.findOne({name: "Sagar"})._id,
+    laptopId: db.laptops.findOne({company: "DELL"})._id
+  },
+  {
+    customerId: db.customers.findOne({name: "Amit"})._id,
+    laptopId: db.laptops.findOne({company: "HP"})._id
+  }
+])
+==============================================================================
+db.laptops.find(
+  { company: "DELL" },
+  { characteristics: 1, model: 1, _id: 0 }
+)
+===============================================================================
+db.purchases.aggregate([
+  {
+    $lookup: {
+      from: "laptops",
+      localField: "laptopId",
+      foreignField: "_id",
+      as: "lap"
+    }
+  },
+  { $unwind: "$lap" },
+  { $match: { "lap.company": "DELL" } },
+  {
+    $lookup: {
+      from: "customers",
+      localField: "customerId",
+      foreignField: "_id",
+      as: "cust"
+    }
+  },
+  { $unwind: "$cust" },
+  { $project: { _id: 0, customer_name: "$cust.name" } }
+])
+=======================================================================
+db.purchases.aggregate([
+  { $match: { date: "26/01/2023" } },
+  {
+    $lookup: {
+      from: "customers",
+      localField: "customerId",
+      foreignField: "_id",
+      as: "cust"
+    }
+  },
+  { $unwind: "$cust" },
+  { $project: { _id: 0, customer_name: "$cust.name" } }
+])
+===========================================================================
+db.recommendations.aggregate([
+  {
+    $group: {
+      _id: "$laptopId",
+      total: { $sum: 1 }
+    }
+  },
+  { $sort: { total: -1 } },
+  { $limit: 1 },
+  {
+    $lookup: {
+      from: "laptops",
+      localField: "_id",
+      foreignField: "_id",
+      as: "laptop"
+    }
+  },
+  { $unwind: "$laptop" },
+  { $project: { _id: 0, laptop: "$laptop.company", model: "$laptop.model", recommendations: "$total" } }
+])
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------------
+Slip_20   :---->
+----------------------------------------------------------------------------------------------------------------------------------------
+{
+  "_id": 1,
+  "name": "Rose",
+  "type": "Flowering",
+  "price": 50,
+  "quantity": 600
+}
+=========================================================
+{
+  "_id": 101,
+  "name": "NPK Fertilizer",
+  "type": "Fertilizer",
+  "price": 200
+}
+==========================================================
+{
+  "_id": 1,
+  "name": "Manohar",
+  "email": "manohar@gmail.com",
+  "purchased_items": [1, 101],  // references Plant/Product IDs
+  "rated_apps": [{"app_id": 1, "rating": 5, "recommend": true}]
+}
+===========================================================
+{
+  "_id": 1,
+  "name": "GreenGrowers",
+  "supplied_plants": [1, 2]  // references Plant IDs
+}
+=============================================================
+{
+  "_id": 1,
+  "name": "NurseryApp",
+  "ratings": [{"customer_id": 1, "rating": 5, "recommend": true}]
+}
+================================================================
+db.plants.distinct("type")
+================================================================
+db.plants.find({ type: "Flowering", quantity: { $gt: 500 } }, { name: 1, _id: 0 })
+=================================================================
+db.sales.find({
+  quantity: { $gt: 500 },
+  date: { $gte: new Date(new Date().setDate(new Date().getDate() - 2)) }
+}, { plant_id: 1, _id: 0 })
+==================================================================
+db.suppliers.find({
+  supplied_plants: { $in: db.plants.find({ type: "Creeper" }).map(p => p._id) }
+}).sort({ name: -1 })
+
+
+
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------------
+Slip_21  :----->
+--------------------------------------------------------------------------------------------------------------------------------------
+{
+  "_id": 1,
+  "name": "Dr. Reddy",
+  "manufactured_medicines": [1,2]
+}
+==============================================================
+{
+  "_id": 1,
+  "name": "Paracetamol",
+  "type": "Tablet",
+  "used_in_states": [
+    {"state": "Rajasthan", "percentage": 95, "level": "High"},
+    {"state": "Gujarat", "percentage": 60, "level": "Medium"}
+  ]
+}
+=================================================================
+{
+  "_id": 1,
+  "name": "Rajasthan"
+}
+==================================================================
+{
+  "_id": 1,
+  "type": "Tablet"
+}
+===================================================================
+db.medicines.distinct("name")
+===================================================================
+db.medicines.find({
+  used_in_states: { $elemMatch: { state: "Rajasthan", level: "High" } }
+}, { name: 1, _id: 0 })
+====================================================================
+db.medicines.find({
+  type: "Tablet",
+  used_in_states: { $elemMatch: { state: "Gujarat", level: "High" } }
+}, { name: 1, _id: 0 })
+=====================================================================
+db.medicines.find({ type: "Powder" }, { name: 1, _id: 0 })
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------------
+Slip_22   :---->
+----------------------------------------------------------------------------------------------------------------------------------------
+(SalesStaff) --HANDLES--> (Section) --KEPT_IN--> (CarModel)
+(Customer) --ENQUIRED--> (CarModel)
+(Customer) --HAS_ENQUIRY--> (Enquiry) --RELATED_TO--> (CarModel)
+(Customer) --PURCHASED--> (CarModel)
+(Customer) --HAS_PURCHASE--> (Purchase) --OF_MODEL--> (CarModel)
+========================================================================
+// Car Models
+CREATE (:CarModel {name:'Honda City', type:'Sedan', price:1200000});
+CREATE (:CarModel {name:'Skoda', type:'Sedan', price:1500000});
+CREATE (:CarModel {name:'Creta', type:'SUV', price:1800000});
+CREATE (:CarModel {name:'Swift', type:'Hatchback', price:800000});
+CREATE (:CarModel {name:'Ertiga', type:'MPV', price:950000});
+
+// Sections
+CREATE (:Section {sectionId:1, location:'A1'});
+CREATE (:Section {sectionId:2, location:'A2'});
+CREATE (:Section {sectionId:3, location:'B1'});
+CREATE (:Section {sectionId:4, location:'B2'});
+CREATE (:Section {sectionId:5, location:'C1'});
+
+// Staff
+CREATE (:SalesStaff {name:'Mr. Narayan', staffId:101, experience:5});
+CREATE (:SalesStaff {name:'Ms. Riya', staffId:102, experience:3});
+
+// Customers
+CREATE (:Customer {name:'Amit', customerId:201, city:'Pune'});
+CREATE (:Customer {name:'Rohit', customerId:202, city:'Nashik'});
+CREATE (:Customer {name:'Sneha', customerId:203, city:'Pune'});
+CREATE (:Customer {name:'Pooja', customerId:204, city:'Mumbai'});
+
+// Relationships
+MATCH (c:CarModel {name:'Honda City'}), (s:Section {sectionId:1})
+CREATE (c)-[:KEPT_IN]->(s);
+
+MATCH (c:CarModel {name:'Swift'}), (s:Section {sectionId:2})
+CREATE (c)-[:KEPT_IN]->(s);
+
+MATCH (staff:SalesStaff {name:'Mr. Narayan'}), (s:Section)
+WHERE s.sectionId IN [1,3]
+CREATE (staff)-[:HANDLES]->(s);
+
+MATCH (cust:Customer {name:'Amit'}), (car:CarModel {name:'Creta'})
+CREATE (cust)-[:ENQUIRED]->(car);
+
+MATCH (cust:Customer {name:'Rohit'}), (car:CarModel {name:'Swift'})
+CREATE (cust)-[:ENQUIRED]->(car);
+
+MATCH (cust:Customer {name:'Sneha'}), (car:CarModel {name:'Ertiga'})
+CREATE (cust)-[:PURCHASED]->(car);
+
+MATCH (cust:Customer {name:'Pooja'}), (car:CarModel {name:'Honda City'})
+CREATE (cust)-[:PURCHASED]->(car);
+===================================================================
+MATCH (c:CarModel)
+RETURN c.name AS CarModel, c.type AS Type;
+===================================================================
+MATCH (staff:SalesStaff {name:'Mr. Narayan'})-[:HANDLES]->(sec:Section)
+RETURN sec.sectionId AS SectionID, sec.location AS Location;
+===================================================================
+MATCH (cust:Customer)-[:ENQUIRED]->(:CarModel)
+WHERE NOT (cust)-[:PURCHASED]->(:CarModel)
+RETURN cust.name AS CustomerName;
+=====================================================================
+MATCH (:Customer)-[:PURCHASED]->(car:CarModel)
+RETURN car.name AS CarModel, COUNT(*) AS TotalSales
+ORDER BY TotalSales DESC
+LIMIT 1;
+
+
+
+
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------------
+Slip_23  :----->
+---------------------------------------------------------------------------------------------------------------------------------------
+{
+  "_id": 1,
+  "name": "Four-Wheeler",
+  "characteristics": {
+    "seating_capacity": 5,
+    "fuel_type": "Petrol",
+    "top_speed": 180
+  }
+}
+================================================================
+{
+  "_id": 2,
+  "name": "Two-Wheeler",
+  "characteristics": {
+    "seating_capacity": 2,
+    "fuel_type": "Petrol",
+    "top_speed": 100
+  }
+}
+==================================================================
+{
+  "_id": 1,
+  "name": "Manohar",
+  "email": "manohar@gmail.com",
+  "purchased_vehicles": [1, 2], // references VehicleType IDs
+  "ratings": [
+    {"vehicle_id": 1, "rating": 5, "recommend": true},
+    {"vehicle_id": 2, "rating": 4, "recommend": true}
+  ]
+}
+===================================================================
+db.vehicleType.find({ name: "Four-Wheeler" }, { characteristics: 1, _id: 0 })
+=====================================================================
+db.customers.find({ purchased_vehicles: 2 }, { name: 1, _id: 0 })
+======================================================================
+db.customers.find({ "purchased_vehicles.1": { $exists: true } }, { name: 1, _id: 0 })
+========================================================================
+db.vehicleType.aggregate([
+  {
+    $lookup: {
+      from: "customers",
+      localField: "_id",
+      foreignField: "ratings.vehicle_id",
+      as: "customer_ratings"
+    }
+  },
+  {
+    $addFields: {
+      recommend_count: {
+        $size: {
+          $filter: {
+            input: { $arrayElemAt: ["$customer_ratings.ratings", 0] },
+            as: "r",
+            cond: { $eq: ["$$r.recommend", true] }
+          }
+        }
+      }
+    }
+  },
+  { $sort: { recommend_count: -1 } },
+  { $limit: 1 },
+  { $project: { name: 1, recommend_count: 1, _id: 0 } }
+])
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------------------------------------
+Slip_24   :---->
+-----------------------------------------------------------------------------------------------------------------------------------------
+(Student) --BOUGHT--> (Book)
+
+(Student) --RECOMMENDED--> (Recommendation) --OF_BOOK--> (Book)
+
+(Student) --RATED {rating:?}--> (Book)
+==============================================================
+CREATE (:Book {bookId:1, title:'DBMS Fundamentals', type:'text', price:500});
+CREATE (:Book {bookId:2, title:'Advanced Algorithms', type:'reference', price:700});
+CREATE (:Book {bookId:3, title:'Bibliography of Gandhi', type:'bibliography', price:400});
+CREATE (:Book {bookId:4, title:'Operating System Concepts', type:'text', price:550});
+CREATE (:Book {bookId:5, title:'Research Methods', type:'reference', price:600});
+================================================================
+CREATE (:Student {studId:101, name:'Amit', department:'CS'});
+CREATE (:Student {studId:102, name:'Riya', department:'IT'});
+CREATE (:Student {studId:103, name:'Soham', department:'ENTC'});
+CREATE (:Student {studId:104, name:'Pooja', department:'CS'});
+==================================================================
+MATCH (s:Student {name:'Amit'}), (b:Book {title:'DBMS Fundamentals'})
+CREATE (s)-[:BOUGHT]->(b);
+
+MATCH (s:Student {name:'Amit'}), (b:Book {title:'Advanced Algorithms'})
+CREATE (s)-[:BOUGHT]->(b);
+
+MATCH (s:Student {name:'Riya'}), (b:Book {title:'Operating System Concepts'})
+CREATE (s)-[:BOUGHT]->(b);
+
+MATCH (s:Student {name:'Soham'}), (b:Book {title:'Bibliography of Gandhi'})
+CREATE (s)-[:BOUGHT]->(b);
+
+MATCH (s:Student {name:'Pooja'}), (b:Book {title:'Research Methods'})
+CREATE (s)-[:BOUGHT]->(b);
+===================================================================
+CREATE (r1:Recommendation {date:'2024-01-10', comment:'Very useful', rating:4});
+MATCH (s:Student {name:'Amit'}), (b:Book {title:'DBMS Fundamentals'}), (r1)
+CREATE (s)-[:RECOMMENDED]->(r1), (r1)-[:OF_BOOK]->(b);
+
+CREATE (r2:Recommendation {date:'2024-01-12', comment:'Good book', rating:5});
+MATCH (s:Student {name:'Riya'}), (b:Book {title:'Operating System Concepts'}), (r2)
+CREATE (s)-[:RECOMMENDED]->(r2), (r2)-[:OF_BOOK]->(b);
+=====================================================================
+MATCH (b:Book {type:'text'})
+RETURN b.title AS TextBooks;
+====================================================================
+MATCH (s:Student)-[:BOUGHT]->(textBook:Book {type:'text'})
+MATCH (s)-[:BOUGHT]->(refBook:Book {type:'reference'})
+RETURN DISTINCT s.name AS StudentName;
+======================================================================
+MATCH (r:Recommendation)-[:OF_BOOK]->(b:Book)
+RETURN b.type AS BookType, COUNT(r) AS TotalRecommendations
+ORDER BY TotalRecommendations DESC
+LIMIT 1;
+=======================================================================
+MATCH (s:Student)-[:BOUGHT]->(b:Book)
+WITH s, COLLECT(DISTINCT b.type) AS types
+WHERE SIZE(types) > 1
+RETURN s.name AS StudentName, types AS BookTypes;
+
+
+
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------
+Slip_25   :----->
+------------------------------------------------------------------------------------------------------------------------------------------
+{
+  "_id": 1,
+  "name": "Physics",
+  "head": "Dr. Sharma",
+  "building": "Block A",
+  "contact": "1234567890",
+  "courses_offered": [1,2]  // References Course IDs
+}
+======================================================================
+{
+  "_id": 2,
+  "name": "Computer",
+  "head": "Dr. Singh",
+  "building": "Block B",
+  "contact": "0987654321",
+  "courses_offered": [2,3]
+}
+=========================================================================
+{
+  "_id": 3,
+  "name": "Mathematics",
+  "head": "Dr. Rao",
+  "building": "Block C",
+  "contact": "1122334455",
+  "courses_offered": [3,4]
+}
+============================================================================
+{
+  "_id": 1,
+  "name": "Quantum Mechanics",
+  "code": "PHY101",
+  "credits": 4,
+  "recommended_by": [
+    {"person_id": 1, "rating": 5, "comment": "Excellent course"}
+  ]
+}
+==============================================================================
+{
+  "_id": 2,
+  "name": "Electromagnetism",
+  "code": "PHY102",
+  "credits": 4,
+  "recommended_by": [
+    {"person_id": 2, "rating": 4, "comment": "Very helpful"}
+  ]
+}
+=================================================================================
+{
+  "_id": 1,
+  "name": "Alice",
+  "email": "alice@gmail.com"
+}
+============================================================================
+{
+  "_id": 2,
+  "name": "Bob",
+  "email": "bob@gmail.com"
+}
+=================================================================================
+db.departments.find({}, { _id: 0 })
+==================================================================================
+const physicsDept = db.departments.findOne({ name: "Physics" });
+db.courses.find({ _id: { $in: physicsDept.courses_offered } }, { name: 1, _id: 0 })
+====================================================================================
+const geoDept = db.departments.findOne({ name: "Geography" });
+db.courses.find({ _id: { $in: geoDept.courses_offered } })
+  .sort({ "recommended_by.length": -1 })
+  .limit(1)
+  .project({ name: 1, _id: 0 })
+=====================================================================================
+const mathCourses = db.departments.findOne({ name: "Mathematics" }).courses_offered;
+const compCourses = db.departments.findOne({ name: "Computer" }).courses_offered;
+
+const commonCourses = mathCourses.filter(value => compCourses.includes(value));
+
+db.courses.find({ _id: { $in: commonCourses } }, { name: 1, _id: 0 })
+======================================================================================
